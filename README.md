@@ -137,6 +137,7 @@ bin/console doctrine:migrations:migrate
 |---|---|
 | `Version20260516000001` | creates the log table |
 | `Version20260713120000` | renames the former `ext_log_entries` to `dmstr_log_entries` |
+| `Version20261208130000` | PostgreSQL only: renames the id sequence and the primary-key constraint left under the old table name to `dmstr_log_entries_id_seq` and `dmstr_log_entries_pkey`; no SQL on other platforms |
 
 The migrations use the portable DBAL Schema API and run on MySQL/MariaDB and PostgreSQL.
 

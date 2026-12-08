@@ -7,6 +7,7 @@ namespace Dmstr\DoctrineAuditLog\Tests\Migrations;
 
 use Dmstr\DoctrineAuditLog\Migrations\Version20260516000001;
 use Dmstr\DoctrineAuditLog\Migrations\Version20260713120000;
+use Dmstr\DoctrineAuditLog\Migrations\Version20261208130000;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
@@ -52,6 +53,11 @@ final class MigrationsPortabilityTest extends TestCase
             $this->connection->executeStatement($query->getStatement());
         }
 
+        // Version20261208130000 — PostgreSQL-only sequence rename, no SQL here.
+        $sequenceRename = new Version20261208130000($this->connection, new NullLogger());
+        $sequenceRename->up($schema);
+        self::assertSame([], $sequenceRename->getSql(), 'sequence rename emits no SQL on SQLite');
+
         $sm = $this->connection->createSchemaManager();
         self::assertTrue($sm->tablesExist(['dmstr_log_entries']), 'renamed table exists');
         self::assertFalse($sm->tablesExist(['ext_log_entries']), 'old table name is gone');
@@ -72,3 +78,4 @@ final class MigrationsPortabilityTest extends TestCase
         }
     }
 }
+// - revised 2026-12-08 (PostgreSQL sequence rename migration)

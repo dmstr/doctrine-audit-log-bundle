@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is 0, a minor release may contain breaking changes; they are marked as BREAKING.
 
+## [0.4.1] - 2026-12-08
+
+### Fixed
+
+- PostgreSQL: the id sequence and the primary-key constraint of the log table kept their old names `ext_log_entries_id_seq` and `ext_log_entries_pkey` when `Version20260713120000` renamed the table, because PostgreSQL does not rename them with the table. Inserts kept working, but DBAL recognizes the sequence of an autoincrement column only by the name `<table>_<column>_seq`, so `doctrine:schema:validate` reported `DROP SEQUENCE ext_log_entries_id_seq CASCADE`, and `doctrine:schema:update --force` would have dropped the sequence together with the default of the id column, breaking every audit-log insert. The new migration `Version20261208130000` renames them to `dmstr_log_entries_id_seq` and `dmstr_log_entries_pkey`. It finds the sequence through the id column, so a sequence of another table with the old name is left alone; objects that already carry the new names are left unchanged, and if the new sequence name is taken by another relation the migration fails with an explicit error. On MySQL/MariaDB and SQLite it emits no SQL and is recorded as executed.
+
+### Added
+
+- Tests: a database-free schema comparison on the PostgreSQL platform (the old sequence name yields `DROP SEQUENCE`, the new one no diff) and the SQL of the new migration per platform.
+
+### Migration
+
+Run `doctrine:migrations:migrate`. Do not run `doctrine:schema:update --force` on PostgreSQL before this migration has run.
+
 ## [0.4.0] - 2026-10-28
 
 ### Changed (BREAKING)
@@ -71,9 +85,12 @@ Applications without za7-core need their own voter that grants `audit:read`.
 
 - Initial release: `LogEntry` entity, Gedmo Loggable listener wiring, read-only API Platform admin resource at `/api/admin/log_entries`.
 
+[0.4.1]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.2.1...0.3.0
 [0.2.1]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/dmstr/doctrine-audit-log-bundle/releases/tag/0.1.0
+
+<!-- - revised 2026-12-08 (0.4.1) -->
