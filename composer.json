@@ -15,8 +15,11 @@
         "api-platform/symfony": "^4.0",
         "doctrine/orm": "^3.0",
         "doctrine/doctrine-bundle": "^2.0",
-        "gedmo/doctrine-extensions": "^3.0",
+        "gedmo/doctrine-extensions": "^3.19",
         "symfony/yaml": "^7.4"
+    },
+    "suggest": {
+        "symfony/security-bundle": "Names the logged-in user in each log entry (the actor provider reads its token storage)"
     },
     "require-dev": {
         "phpunit/phpunit": "^12.0",

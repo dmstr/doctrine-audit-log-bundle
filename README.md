@@ -10,6 +10,7 @@ The bundle records the change history of selected Doctrine entities and makes it
 
 - a concrete `LogEntry` entity (extending Gedmo's `AbstractLogEntry`) mapped to the table `dmstr_log_entries`,
 - the Gedmo Loggable listener, registered per Doctrine event via `doctrine.event_listener` (`onFlush`, `loadClassMetadata`, `postPersist`) and wired with Gedmo's `AttributeReader`, see `config/services.yaml`,
+- an actor provider that writes the user identifier of the logged-in user to the `username` of each log entry, see [Who made the change](#who-made-the-change),
 - a read-only API Platform resource at `/api/admin/log_entries` (operations `Get` and `GetCollection`, OpenAPI tag "System"), protected by the permission `audit:read`.
 
 ## Requirements
@@ -18,7 +19,7 @@ The bundle records the change history of selected Doctrine entities and makes it
 - Symfony 7.4
 - API Platform 4
 - Doctrine ORM 3
-- `gedmo/doctrine-extensions` 3
+- `gedmo/doctrine-extensions` >= 3.19 (the first release with an actor provider)
 
 ## Installation
 
@@ -39,7 +40,15 @@ Then run the database migrations, see [Database migrations](#database-migrations
 
 ## Configuration
 
-The bundle is config-less: it has no configuration node of its own. It prepends its migrations path to the `doctrine_migrations` configuration automatically, so nothing has to be registered by hand. Access to the API resource is controlled by the permission `audit:read`, which the application maps to roles, see [Permission `audit:read`](#permission-auditread).
+The bundle works without configuration. Its one option switches the actor provider off, see [Who made the change](#who-made-the-change):
+
+```yaml
+# config/packages/dmstr_doctrine_audit_log.yaml
+dmstr_doctrine_audit_log:
+    actor_provider: true # default
+```
+
+It prepends its migrations path to the `doctrine_migrations` configuration automatically, so nothing has to be registered by hand. Access to the API resource is controlled by the permission `audit:read`, which the application maps to roles, see [Permission `audit:read`](#permission-auditread).
 
 ## Opting entities in
 
@@ -62,6 +71,28 @@ class Article
 ```
 
 Every insert, update and remove of such an entity writes a versioned row to `dmstr_log_entries`. Entities without the attribute are not logged.
+
+## Who made the change
+
+The bundle gives the Loggable listener an actor provider, `Dmstr\DoctrineAuditLog\Security\TokenStorageActorProvider`. On every flush it reads the current security token and writes the identifier of its user (`UserInterface::getUserIdentifier()`) to `username` of the log entry. The application configures nothing: the provider is wired as soon as the bundle is registered and reads the service `security.token_storage` of `symfony/security-bundle`.
+
+An entry has no `username` when there is no logged-in user at flush time:
+
+- a console command,
+- a Messenger worker, also for a message a logged-in user dispatched: the token is not carried into the worker,
+- a public route without a token,
+- an application without `symfony/security-bundle`; the provider then gets no token storage and the container still compiles.
+
+Under Symfony's `switch_user` the identifier of the impersonated user is written, because that is the user of the token.
+
+The identifier is personal data. It is stored with every change of every loggable entity, the bundle's table has no retention period and the bundle ships no prune; whether that fits is for the application to decide. To keep the previous behavior, entries without a `username`, switch the provider off:
+
+```yaml
+dmstr_doctrine_audit_log:
+    actor_provider: false
+```
+
+The listener then gets no actor provider at all, so an application can call `setActorProvider()` or `setUsername()` on the service `gedmo.listener.loggable` itself.
 
 ## API resource
 
@@ -151,7 +182,7 @@ docker compose run --rm php
 
 This installs the dependencies and runs `vendor/bin/phpunit`. The same suite runs in CI via the GitHub Action in `.github/workflows/tests.yml`.
 
-The suite covers, among others, the migration portability, the security expression of the `LogEntry` resource (by reflection on the resource attribute and by evaluating it with a test voter fixture and an example permission map), and the registration of the `za7_core.permission` tag with `audit:read`. The security tests use the dev dependencies `symfony/security-core` and `symfony/expression-language`.
+The suite covers, among others, the migration portability, the security expression of the `LogEntry` resource (by reflection on the resource attribute and by evaluating it with a test voter fixture and an example permission map), the registration of the `za7_core.permission` tag with `audit:read`, and the actor provider (log entries written through an in-memory SQLite EntityManager with the listener the container builds: with a logged-in user, without a token, without a token storage and switched off). The security tests use the dev dependencies `symfony/security-core` and `symfony/expression-language`.
 
 ## Changelog
 
