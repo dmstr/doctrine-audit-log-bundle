@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is 0, a minor release may contain breaking changes; they are marked as BREAKING.
 
+## [Unreleased]
+
+### Changed
+
+- README restructured into Introduction, Installation, Configuration, Usage and Features; the details moved to `docs/` (logging, resources, permissions, migrations, upgrading, development). The docs now also cover recording the username, the default-connection limit and DBAL 3.
+- The test fixture uses a neutral entity class.
+
+### Fixed
+
+- `symfony/security-bundle` and `symfony/expression-language` are runtime requirements: the resource is guarded by the expression `is_granted('audit:read')`, which API Platform evaluates only with SecurityBundle (without it the log was readable by anyone) and only with ExpressionLanguage (without it every request answered 500). Expression-language was only a dev dependency.
+- `doctrine/doctrine-migrations-bundle` is a runtime requirement: the bundle prepends its migrations path to `doctrine_migrations`, and without that bundle the container build failed.
+
+### Added
+
+- `LICENSE` file (MIT, as declared in `composer.json`).
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed
@@ -85,6 +101,7 @@ Applications without za7-core need their own voter that grants `audit:read`.
 
 - Initial release: `LogEntry` entity, Gedmo Loggable listener wiring, read-only API Platform admin resource at `/api/admin/log_entries`.
 
+[Unreleased]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.4.1...HEAD
 [0.4.1]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.2.1...0.3.0
@@ -92,5 +109,3 @@ Applications without za7-core need their own voter that grants `audit:read`.
 [0.2.0]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/dmstr/doctrine-audit-log-bundle/releases/tag/0.1.0
-
-<!-- - revised 2026-12-08 (0.4.1) -->
