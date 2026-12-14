@@ -6,6 +6,23 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is 0, a minor release may contain breaking changes; they are marked as BREAKING.
 
+## [0.4.2] - 2026-12-15
+
+### Added
+
+- Log entries name the logged-in user. The bundle gives the Gedmo Loggable listener an actor provider, `Dmstr\DoctrineAuditLog\Security\TokenStorageActorProvider`, which reads the security token on every flush and writes the identifier of its user (`getUserIdentifier()`) to `username`; until now no entry carried a username unless the application wired one itself. It works without configuration as soon as the application has `symfony/security-bundle` (service `security.token_storage`); without it the container still compiles and entries stay without a username. Entries written without a logged-in user (console command, Messenger worker, public route) stay without a username as well.
+- Configuration option `dmstr_doctrine_audit_log.actor_provider` (boolean, default `true`). With `false` the listener gets no actor provider and the bundle behaves as in 0.4.1.
+- `symfony/security-bundle` under `suggest`.
+- Tests: the provider on its own, the wiring with and without the option, and log entries flushed through an in-memory SQLite EntityManager with the listener the container builds.
+
+### Changed
+
+- `gedmo/doctrine-extensions` >= 3.19 is required (was `^3.0`): the actor provider interface exists since 3.19.0.
+
+### Upgrading
+
+No migration. After the update every change of a loggable entity made by a logged-in user stores that user's identifier in `dmstr_log_entries.username`. The identifier is personal data and the table has no retention period; set `actor_provider: false` to keep entries without a username. An application that already calls `setActorProvider()` on `gedmo.listener.loggable` sets `actor_provider: false` too, so that only its own provider is set. The resource `/api/admin/log_entries` is unchanged.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed
@@ -85,6 +102,7 @@ Applications without za7-core need their own voter that grants `audit:read`.
 
 - Initial release: `LogEntry` entity, Gedmo Loggable listener wiring, read-only API Platform admin resource at `/api/admin/log_entries`.
 
+[0.4.2]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.4.1...0.4.2
 [0.4.1]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/dmstr/doctrine-audit-log-bundle/compare/0.2.1...0.3.0
