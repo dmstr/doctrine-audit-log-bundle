@@ -10,7 +10,7 @@ The resource checks a permission attribute with `is_granted()`, not a role. Whic
 |---|---|---|
 | `audit:read` | `READ` | `GET /admin/log_entries`, `GET /admin/log_entries/{id}` |
 
-The expression `is_granted('audit:read')` sits on the resource; both operations inherit it. The bundle requires Symfony SecurityBundle: without it API Platform ignores the `security` expressions and the log would be open to anyone.
+The expression `is_granted('audit:read')` sits on the resource; both operations inherit it. The bundle requires Symfony SecurityBundle, and the application must also register it in `config/bundles.php` (Flex does that): API Platform evaluates `security` expressions only when `SecurityBundle` is in `kernel.bundles`. With the package installed but the bundle not registered, the expression is ignored and the log is open to anyone; the bundle does not check this.
 
 ## The voter contract
 

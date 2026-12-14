@@ -22,7 +22,7 @@ The resource lives under the route prefix `/admin` and appears under the OpenAPI
 | `id` | `id` | integer |
 | `action` | `action` | string: `create`, `update` or `remove` |
 | `loggedAt` | `logged_at` | datetime of the change |
-| `objectId` | `object_id` | string, the id of the changed entity |
+| `objectId` | `object_id` | string or `null`, the id of the changed entity |
 | `objectClass` | `object_class` | string, the class of the changed entity |
 | `version` | `version` | integer, counts per object from 1 |
 | `data` | `data` | the versioned fields and their values, DBAL type `array` |

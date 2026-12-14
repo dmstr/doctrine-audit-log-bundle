@@ -15,7 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `symfony/security-bundle` and `symfony/expression-language` are runtime requirements: the resource is guarded by the expression `is_granted('audit:read')`, which API Platform evaluates only with SecurityBundle (without it the log was readable by anyone) and only with ExpressionLanguage (without it every request answered 500). Expression-language was only a dev dependency.
+- `symfony/security-bundle` and `symfony/expression-language` are runtime requirements: the resource is guarded by the expression `is_granted('audit:read')`, which API Platform evaluates only with SecurityBundle registered and only with ExpressionLanguage (without it every request answered 500). Both are now declared as requirements; expression-language was only a dev dependency. Composer cannot register SecurityBundle: an application without Flex must add it to `config/bundles.php`, otherwise the expression is still ignored and the log is readable by anyone.
+- `doctrine/dbal ^3.7` is a runtime requirement: the `data` column uses the DBAL type `array`, which DBAL 4 removed, and `doctrine/orm ^3.0` allows DBAL 4. It was only a dev dependency.
 - `doctrine/doctrine-migrations-bundle` is a runtime requirement: the bundle prepends its migrations path to `doctrine_migrations`, and without that bundle the container build failed.
 
 ### Added

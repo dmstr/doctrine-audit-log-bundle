@@ -76,9 +76,11 @@ The listener stores the user's `getUserIdentifier()`. Hand the provider to the l
 ```php
 // src/Kernel.php
 use App\Security\AuditLogActorProvider;
+use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 
 class Kernel extends BaseKernel implements CompilerPassInterface
 {
@@ -97,7 +99,7 @@ Gedmo releases without `ActorProviderInterface` only offer `setUsername()`, whic
 ## Limits
 
 - Only the Doctrine connection `default` is listened to. Entities managed through another connection are not logged.
-- The `data` column uses the DBAL type `array`, which Doctrine DBAL 4 removed; Gedmo's `AbstractLogEntry` maps it that way. The bundle therefore runs on DBAL 3.
+- The `data` column uses the DBAL type `array`, which Doctrine DBAL 4 removed; Gedmo's `AbstractLogEntry` maps it that way. The bundle therefore requires DBAL 3.
 - Register no second Loggable listener, for example through StofDoctrineExtensionsBundle's `loggable` option: it would log the same changes again, into Gedmo's default log entry class. An application service with the id `gedmo.listener.loggable` replaces the bundle's listener and its wiring.
 
 See also: [resources.md](resources.md), [migrations.md](migrations.md)
