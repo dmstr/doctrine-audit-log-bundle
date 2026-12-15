@@ -6,7 +6,8 @@
 
 | File | Content |
 |---|---|
-| [logging.md](logging.md) | Opting entities in, the listener wiring, log entry class, username, limits |
+| [configuration.md](configuration.md) | The configuration tree and the prepended Doctrine Migrations config |
+| [logging.md](logging.md) | Opting entities in, the listener wiring, log entry class, who made the change, limits |
 | [resources.md](resources.md) | The `LogEntry` API resource: routes, fields, pagination, example response |
 | [permissions.md](permissions.md) | The permission attribute, the container tag, writing a voter |
 | [migrations.md](migrations.md) | Table, migrations path, the three migrations, platform notes |

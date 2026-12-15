@@ -26,7 +26,7 @@ The resource lives under the route prefix `/admin` and appears under the OpenAPI
 | `objectClass` | `object_class` | string, the class of the changed entity |
 | `version` | `version` | integer, counts per object from 1 |
 | `data` | `data` | the versioned fields and their values, DBAL type `array` |
-| `username` | `username` | string or `null`, see [Recording the username](logging.md#recording-the-username) |
+| `username` | `username` | string or `null`, see [Who made the change](logging.md#who-made-the-change) |
 
 Indexes: `object_class`, `logged_at`, `username`, and `object_id, object_class, version`.
 

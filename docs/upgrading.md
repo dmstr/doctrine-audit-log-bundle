@@ -6,6 +6,10 @@
 
 Steps for the releases that need action. All other changes are listed in the [CHANGELOG](../CHANGELOG.md).
 
+## 0.4.1 to 0.4.2
+
+No migration. Every change of a loggable entity made by a logged-in user now stores that user's identifier in `dmstr_log_entries.username`, see [logging.md](logging.md#who-made-the-change). The identifier is personal data; set `actor_provider: false` to keep entries without a username. An application that already calls `setActorProvider()` on `gedmo.listener.loggable` sets `actor_provider: false` too, so that only its own provider is set.
+
 ## 0.4.0 to 0.4.1
 
 Run `doctrine:migrations:migrate`. On PostgreSQL, do not run `doctrine:schema:update --force` before `Version20261208130000` has run, see [migrations.md](migrations.md#platform-notes).

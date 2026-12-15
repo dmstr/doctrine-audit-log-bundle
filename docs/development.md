@@ -17,6 +17,7 @@ What the suite covers:
 - the migrations on SQLite, and on the PostgreSQL platform the sequence rename and a database-free schema comparison,
 - the security expression of the `LogEntry` resource, by reflection and evaluated with `tests/Fixtures/MapPermissionVoter.php`, a dependency-free voter that follows the contract described in [permissions.md](permissions.md),
 - the `za7_core.permission` tag with `audit:read` and the prepended migrations path,
+- the actor provider on its own, its wiring with and without `actor_provider`, and log entries flushed through an in-memory SQLite EntityManager with the listener the container builds: with a logged-in user, without a token, without a token storage and switched off,
 - the `LogEntry` entity as a plain object.
 
 See also: [permissions.md](permissions.md), [migrations.md](migrations.md)
