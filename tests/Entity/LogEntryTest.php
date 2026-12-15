@@ -31,14 +31,14 @@ final class LogEntryTest extends TestCase
         $entry = new LogEntry();
         $entry->setAction('update');
         $entry->setObjectId('5302d197-...');
-        $entry->setObjectClass('Herzog\\Entity\\Customer');
+        $entry->setObjectClass('App\\Entity\\Article');
         $entry->setVersion(3);
         $entry->setData(['name' => 'ACME']);
         $entry->setUsername('alice');
 
         self::assertSame('update', $entry->getAction());
         self::assertSame('5302d197-...', $entry->getObjectId());
-        self::assertSame('Herzog\\Entity\\Customer', $entry->getObjectClass());
+        self::assertSame('App\\Entity\\Article', $entry->getObjectClass());
         self::assertSame(3, $entry->getVersion());
         self::assertSame(['name' => 'ACME'], $entry->getData());
         self::assertSame('alice', $entry->getUsername());
